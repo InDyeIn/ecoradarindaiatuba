@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EcoRadar Indaiatuba</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --wa-dark:#075E54;--wa-mid:#128C7E;
+  --wa-out:#DCF8C6;--wa-in:#FFFFFF;--wa-bg:#ECE5DD;
+  --wa-text:#111B21;--wa-muted:#667781;--wa-border:#E9EDEF;--wa-inputbg:#F0F2F5;
+}
+html,body{height:100%;width:100%;overflow:hidden;background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+#app{max-width:480px;margin:0 auto;height:100vh;display:flex;flex-direction:column;background:#fff}
+
+.hd{background:var(--wa-dark);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hd-back{color:rgba(255,255,255,.9);font-size:22px;line-height:1;cursor:pointer}
+.hd-av{width:40px;height:40px;border-radius:50%;background:#1da462;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
+.hd-info{flex:1;min-width:0}
+.hd-name{color:#fff;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-st{color:rgba(255,255,255,.75);font-size:12.5px;margin-top:1px}
+.hd-acts{display:flex;gap:18px;color:rgba(255,255,255,.9);font-size:20px}
+
+.body{flex:1;overflow-y:auto;padding:8px 4%;display:flex;flex-direction:column;gap:2px;
+  background-color:var(--wa-bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ccircle cx='10' cy='10' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='30' cy='10' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='50' cy='10' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='70' cy='10' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='20' cy='20' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='40' cy='20' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='60' cy='20' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='10' cy='30' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='30' cy='30' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='50' cy='30' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='70' cy='30' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='20' cy='40' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='40' cy='40' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='60' cy='40' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='10' cy='50' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='30' cy='50' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='50' cy='50' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='70' cy='50' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='20' cy='60' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='40' cy='60' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='60' cy='60' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='10' cy='70' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='30' cy='70' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='50' cy='70' r='1' fill='%23b2a99a' opacity='.4'/%3E%3Ccircle cx='70' cy='70' r='1' fill='%23b2a99a' opacity='.4'/%3E%3C/svg%3E")}
+
+.date-chip{align-self:center;background:rgba(255,255,255,.85);color:var(--wa-muted);font-size:12px;padding:4px 12px;border-radius:8px;margin:6px 0;font-weight:500}
+
+.row{display:flex;margin:1px 0}
+.row.in{justify-content:flex-start}
+.row.out{justify-content:flex-end}
+
+.bub{max-width:83%;padding:6px 9px 4px;border-radius:7.5px;word-break:break-word;position:relative}
+.bub.in{background:var(--wa-in);border-top-left-radius:0;color:var(--wa-text)}
+.bub.out{background:var(--wa-out);border-top-right-radius:0;color:var(--wa-text)}
+.bub.in::before{content:'';position:absolute;top:0;left:-7px;border-top:7px solid var(--wa-in);border-left:7px solid transparent}
+.bub.out::before{content:'';position:absolute;top:0;right:-7px;border-top:7px solid var(--wa-out);border-right:7px solid transparent}
+.bub-text{font-size:14.2px;line-height:1.45;white-space:pre-wrap}
+.bub-meta{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:3px}
+.bub-time{font-size:11px;color:var(--wa-muted)}
+.tick{font-size:13px;color:#53BDEB}
+.bub.imgbub{padding:4px}
+.bub.imgbub img{max-width:220px;border-radius:5px;display:block}
+.bub.imgbub .bub-meta{padding:2px 4px 0}
+
+.card-row{display:flex;justify-content:flex-start;margin:1px 0}
+.card{background:var(--wa-in);border-radius:7.5px;border-top-left-radius:0;overflow:hidden;max-width:83%;position:relative}
+.card::before{content:'';position:absolute;top:0;left:-7px;border-top:7px solid #1da462;border-left:7px solid transparent}
+.card-hd{background:#1da462;padding:9px 12px;color:#fff;font-size:13px;font-weight:600}
+.card-bd{padding:8px 10px 5px;font-size:13.5px;color:var(--wa-text);line-height:1.55}
+.card-meta{display:flex;justify-content:flex-end;padding:2px 0 0}
+.card-time{font-size:11px;color:var(--wa-muted)}
+
+.qr-row{display:flex;justify-content:flex-start;margin:0}
+.qr-wrap{max-width:83%;overflow:hidden;border-radius:0 0 7.5px 7.5px;border:1px solid var(--wa-border);border-top:none}
+.qr-btn{background:var(--wa-in);border:none;border-top:1px solid var(--wa-border);color:#027eb5;font-size:14px;font-weight:500;padding:11px 14px;text-align:center;cursor:pointer;width:100%;display:block;font-family:inherit;transition:background .1s}
+.qr-btn:first-child{border-top:none}
+.qr-btn:active{background:#e4f3fb}
+
+.typing-row{display:flex;margin:1px 0}
+.typing-bub{background:var(--wa-in);border-radius:7.5px;border-top-left-radius:0;padding:10px 13px;display:inline-flex;align-items:center;gap:4px;position:relative}
+.typing-bub::before{content:'';position:absolute;top:0;left:-7px;border-top:7px solid var(--wa-in);border-left:7px solid transparent}
+.td{width:7px;height:7px;border-radius:50%;background:#90999f;animation:td 1.2s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+
+.bar{background:var(--wa-inputbg);padding:7px 8px;display:flex;align-items:flex-end;gap:6px;flex-shrink:0;border-top:1px solid var(--wa-border)}
+.inp-wrap{flex:1;background:#fff;border-radius:22px;display:flex;align-items:center;padding:0 12px;min-height:42px;gap:8px}
+.ico-btn{background:none;border:none;cursor:pointer;color:#54656f;font-size:21px;padding:0;line-height:1;flex-shrink:0}
+#inp{flex:1;border:none;outline:none;font-size:15px;color:var(--wa-text);background:transparent;padding:9px 0;resize:none;font-family:inherit;line-height:1.35;max-height:96px;overflow-y:auto}
+#inp::placeholder{color:#8696a0}
+.send-btn{width:46px;height:46px;border-radius:50%;background:var(--wa-dark);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;flex-shrink:0}
+.send-btn:active{background:var(--wa-mid)}
+#file-in{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hd">
+    <span class="hd-back">&#8592;</span>
+    <div class="hd-av">🌿</div>
+    <div class="hd-info">
+      <div class="hd-name">EcoRadar Indaiatuba</div>
+      <div class="hd-st" id="hd-st">online agora</div>
+    </div>
+    <div class="hd-acts"><span>&#128249;</span><span>&#128222;</span><span>&#8942;</span></div>
+  </div>
+
+  <div class="body" id="msgs"></div>
+
+  <div class="bar">
+    <div class="inp-wrap">
+      <button class="ico-btn">&#128578;</button>
+      <textarea id="inp" placeholder="Mensagem" rows="1" oninput="resize(this)" onkeydown="onKey(event)"></textarea>
+      <label class="ico-btn" for="file-in" title="Enviar foto">&#128247;</label>
+      <input type="file" id="file-in" accept="image/*" onchange="onFile(this)">
+    </div>
+    <button class="send-btn" onclick="send()">&#10148;</button>
+  </div>
+</div>
+
+<script>
+const msgsEl = document.getElementById('msgs');
+const inpEl  = document.getElementById('inp');
+const hdSt   = document.getElementById('hd-st');
+
+let state        = 'menu';
+let denounceType = '';
+let denounceDesc = '';
+
+// banco de espécies simulado para demo
+const ESPECIES = [
+  {nome:'Ipê-amarelo',       cient:'Handroanthus albus',        tipo:'Árvore',  nativa:true,  status:'Comum em Indaiatuba',      curiosidade:'Floresce sem folhas, atraindo beija-flores e borboletas.'},
+  {nome:'Sabiá-laranjeira',  cient:'Turdus rufiventris',        tipo:'Ave',     nativa:true,  status:'Muito comum em Indaiatuba', curiosidade:'Ave símbolo nacional, seu canto anuncia a primavera.'},
+  {nome:'Jatobá',            cient:'Hymenaea courbaril',        tipo:'Árvore',  nativa:true,  status:'Rara em Indaiatuba',        curiosidade:'Uma das maiores árvores do Cerrado, vive mais de 500 anos.'},
+  {nome:'Bem-te-vi',         cient:'Pitangus sulphuratus',      tipo:'Ave',     nativa:true,  status:'Muito comum em Indaiatuba', curiosidade:'Um dos pássaros mais reconhecíveis pelo seu canto característico.'},
+  {nome:'Pau-brasil',        cient:'Paubrasilia echinata',      tipo:'Árvore',  nativa:true,  status:'Ameaçada — protegida por lei', curiosidade:'Espécie que deu nome ao Brasil, hoje criticamente ameaçada.'},
+  {nome:'Sagui-do-tufo-branco', cient:'Callithrix jacchus',    tipo:'Mamífero',nativa:false, status:'Exótica invasora em Indaiatuba', curiosidade:'Espécie invasora que compete com fauna nativa por território.'},
+  {nome:'Araucária',         cient:'Araucaria angustifolia',    tipo:'Árvore',  nativa:true,  status:'Ameaçada — protegida por lei', curiosidade:'Símbolo do sul do Brasil, pode ultrapassar 500 anos de vida.'},
+  {nome:'Quero-quero',       cient:'Vanellus chilensis',        tipo:'Ave',     nativa:true,  status:'Comum em Indaiatuba',       curiosidade:'Defende seu ninho com grande coragem, até afugentando animais maiores.'},
+];
+
+function especieAleatoria(){ return ESPECIES[Math.floor(Math.random()*ESPECIES.length)]; }
+
+function now(){
+  const d=new Date();
+  return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+function scroll(){ setTimeout(()=>{ msgsEl.scrollTop=msgsEl.scrollHeight; },40); }
+function resize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,96)+'px'; }
+function onKey(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } }
+function later(fn,ms){ setTimeout(fn,ms); }
+
+function addDate(label){
+  const d=document.createElement('div');
+  d.className='date-chip'; d.textContent=label;
+  msgsEl.appendChild(d); scroll();
+}
+
+function addOut(html, imgSrc){
+  const row=document.createElement('div'); row.className='row out';
+  const b=document.createElement('div');
+  b.className = imgSrc ? 'bub out imgbub' : 'bub out';
+  if(imgSrc){ const img=document.createElement('img'); img.src=imgSrc; b.appendChild(img); }
+  if(html){ const tx=document.createElement('div'); tx.className='bub-text'; tx.innerHTML=html; b.appendChild(tx); }
+  const meta=document.createElement('div'); meta.className='bub-meta';
+  meta.innerHTML='<span class="bub-time">'+now()+'</span><span class="tick">✓✓</span>';
+  b.appendChild(meta); row.appendChild(b); msgsEl.appendChild(row); scroll();
+}
+
+function addIn(html, btns){
+  const row=document.createElement('div'); row.className='row in';
+  const b=document.createElement('div'); b.className='bub in';
+  const tx=document.createElement('div'); tx.className='bub-text'; tx.innerHTML=html; b.appendChild(tx);
+  const meta=document.createElement('div'); meta.className='bub-meta';
+  meta.innerHTML='<span class="bub-time">'+now()+'</span>';
+  b.appendChild(meta); row.appendChild(b); msgsEl.appendChild(row);
+  if(btns&&btns.length) addBtns(btns);
+  scroll();
+}
+
+function addCard(header, bodyHtml, btns){
+  const row=document.createElement('div'); row.className='card-row';
+  const card=document.createElement('div'); card.className='card';
+  const hd=document.createElement('div'); hd.className='card-hd'; hd.textContent=header;
+  const bd=document.createElement('div'); bd.className='card-bd'; bd.innerHTML=bodyHtml;
+  const meta=document.createElement('div'); meta.className='card-meta';
+  meta.innerHTML='<span class="card-time">'+now()+'</span>';
+  bd.appendChild(meta); card.appendChild(hd); card.appendChild(bd);
+  row.appendChild(card); msgsEl.appendChild(row);
+  if(btns&&btns.length) addBtns(btns);
+  scroll();
+}
+
+function addBtns(btns){
+  const row=document.createElement('div'); row.className='qr-row';
+  const wrap=document.createElement('div'); wrap.className='qr-wrap';
+  btns.forEach(b=>{
+    const btn=document.createElement('button'); btn.className='qr-btn';
+    btn.textContent=b.label; btn.onclick=b.fn; wrap.appendChild(btn);
+  });
+  row.appendChild(wrap); msgsEl.appendChild(row); scroll();
+}
+
+function typing(){
+  const row=document.createElement('div'); row.className='typing-row'; row.id='typr';
+  const b=document.createElement('div'); b.className='typing-bub';
+  b.innerHTML='<div class="td"></div><div class="td"></div><div class="td"></div>';
+  row.appendChild(b); msgsEl.appendChild(row); scroll();
+  hdSt.textContent='digitando...';
+}
+function untype(){ const r=document.getElementById('typr'); if(r) r.remove(); hdSt.textContent='online agora'; }
+
+function qs(text){ inpEl.value=text; send(); }
+function goMenu(){ state='menu'; typing(); later(()=>{ untype(); menu(); },400); }
+
+function menu(){
+  state='menu';
+  addIn('Como posso te ajudar?',[
+    {label:'🔍 Identificar planta ou animal',  fn:()=>qs('🔍 Identificar planta ou animal')},
+    {label:'⚠️ Fazer uma denúncia ambiental', fn:()=>qs('⚠️ Fazer uma denúncia ambiental')},
+    {label:'🏛️ Informações do CONDEMA',       fn:()=>qs('🏛️ Informações do CONDEMA')},
+  ]);
+}
+
+function init(){
+  addDate('Hoje');
+  typing();
+  later(()=>{
+    untype();
+    addIn('Olá! 👋 Bem-vindo(a) ao *EcoRadar Indaiatuba*.\n\nSomos uma plataforma colaborativa de mapeamento da biodiversidade da cidade. Suas contribuições ficam disponíveis publicamente no mapa do EcoRadar.');
+    later(()=>{ typing(); later(()=>{ untype(); menu(); },900); },500);
+  },1300);
+}
+
+function send(){
+  const val=inpEl.value.trim(); if(!val) return;
+  inpEl.value=''; inpEl.style.height='auto';
+  addOut(val);
+  process(val);
+}
+
+function onFile(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    addOut(null, e.target.result);
+    typing();
+    later(()=>{
+      untype();
+      addIn('Analisando imagem...');
+      typing();
+      later(()=>{
+        untype();
+        showIdentification(especieAleatoria());
+      },2000);
+    },600);
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+}
+
+function process(text){
+  const t=text.toLowerCase();
+
+  // denúncia e condema primeiro — evita ser capturado pelo bloco de identificação
+  if(t.includes('denúncia')||t.includes('denuncia')||t.includes('denunciar')){
+    state='den_type';
+    typing();
+    later(()=>{
+      untype();
+      addIn('⚠️ Qual o tipo de ocorrência?',[
+        {label:'🌊 Descarte ilegal em rio/córrego',  fn:()=>setDenType('Descarte ilegal em rio ou córrego')},
+        {label:'🔥 Queimada ou incêndio',            fn:()=>setDenType('Queimada ou incêndio')},
+        {label:'🐾 Maus-tratos a animais',           fn:()=>setDenType('Maus-tratos a animais')},
+        {label:'🌳 Corte irregular de árvore',       fn:()=>setDenType('Corte irregular de árvore')},
+        {label:'🏭 Poluição ou despejo industrial',  fn:()=>setDenType('Poluição ou despejo industrial')},
+        {label:'📦 Outro tipo',                      fn:()=>setDenType('Outra ocorrência ambiental')},
+      ]);
+    },600);
+    return;
+  }
+
+  if(t.includes('condema')||t.includes('conselho')){
+    state='menu';
+    typing();
+    later(()=>{
+      untype();
+      addCard('🏛️ CONDEMA Indaiatuba',
+        '<b>Conselho Municipal de Defesa do Meio Ambiente</b><br><br>'+
+        '👤 Responsável: <b>Rafael Martoni Barnabé</b><br>'+
+        '📍 Rua Dr. Oswaldo Cruz, 243 — Indaiatuba/SP<br>'+
+        '🕐 Atendimento: e-mail e reuniões mensais<br>'+
+        '☎️ (19) 3801-3554<br>'+
+        '📬 comdema.indaia@gmail.com<br>'+
+        '📸 @comdema.indaiatuba',
+        [{label:'↩ Voltar ao menu', fn:goMenu}]
+      );
+    },700);
+    return;
+  }
+
+  if(t.includes('identific')||t.includes('planta')||t.includes('animal')||t.includes('espécie')||t.includes('especie')||state==='id_wait'){
+    state='id_wait';
+    typing();
+    later(()=>{
+      untype();
+      addIn('📸 Mande uma foto pelo botão da câmera, ou escolha um exemplo para demonstração:',[
+        {label:'🌳 Árvore com flores amarelas',      fn:()=>{ addOut('Árvore com flores amarelas'); typing(); later(()=>{ untype(); showIdentification(ESPECIES[0]); },1800); }},
+        {label:'🐦 Pássaro laranja no jardim',        fn:()=>{ addOut('Pássaro laranja no jardim'); typing(); later(()=>{ untype(); showIdentification(ESPECIES[1]); },1800); }},
+        {label:'🌿 Árvore nativa grande',            fn:()=>{ addOut('Árvore nativa grande'); typing(); later(()=>{ untype(); showIdentification(ESPECIES[2]); },1800); }},
+      ]);
+    },700);
+    return;
+  }
+
+  if(state==='den_desc'){
+    denounceDesc=text;
+    typing();
+    later(()=>{
+      untype();
+      addIn('📍 Onde está acontecendo?',[
+        {label:'📍 Parque Ecológico Municipal',   fn:()=>denLoc('Parque Ecológico Municipal')},
+        {label:'📍 Córrego do Quilombo',          fn:()=>denLoc('Córrego do Quilombo')},
+        {label:'📍 Mata Ribeirinha',              fn:()=>denLoc('Mata Ribeirinha')},
+        {label:'📍 Centro de Indaiatuba',         fn:()=>denLoc('Centro de Indaiatuba')},
+        {label:'📍 Usar localização atual (GPS)', fn:()=>denLoc('Localização via GPS')},
+      ]);
+      state='den_loc';
+    },600);
+    return;
+  }
+
+  // fallback
+  typing();
+  later(()=>{
+    untype();
+    addIn('Não entendi. Escolha uma opção:',[
+      {label:'🔍 Identificar planta ou animal',  fn:()=>qs('🔍 Identificar planta ou animal')},
+      {label:'⚠️ Fazer uma denúncia ambiental', fn:()=>qs('⚠️ Fazer uma denúncia ambiental')},
+      {label:'🏛️ Informações do CONDEMA',       fn:()=>qs('🏛️ Informações do CONDEMA')},
+    ]);
+  },500);
+}
+
+function showIdentification(esp){
+  const natColor = esp.nativa ? '#1da462' : '#c62828';
+  const natLabel = esp.nativa ? 'Sim — nativa do Brasil' : 'Não — exótica invasora';
+  addCard('🔬 Espécie identificada',
+    '<b style="font-size:15px">'+esp.nome+'</b><br>'+
+    '<i style="color:#667781;font-size:12.5px">'+esp.cient+'</i><br><br>'+
+    '🏷️ Tipo: '+esp.tipo+'<br>'+
+    '🌿 Nativa: <b style="color:'+natColor+'">'+natLabel+'</b><br>'+
+    '📍 Status em Indaiatuba: '+esp.status+'<br><br>'+
+    '💡 '+esp.curiosidade,
+    [
+      {label:'🗺️ Enviar para o banco de dados do EcoRadar', fn:()=>askLocation(esp.nome)},
+      {label:'↩ Voltar ao menu', fn:goMenu},
+    ]
+  );
+  state='menu';
+}
+
+function askLocation(nome){
+  addOut('🗺️ Enviar para o banco de dados do EcoRadar');
+  typing();
+  later(()=>{
+    untype();
+    addIn('📍 Qual é o local do avistamento?',[
+      {label:'📍 Parque Ecológico Municipal',   fn:()=>saveSpecies(nome,'Parque Ecológico Municipal')},
+      {label:'📍 Mata Ribeirinha',              fn:()=>saveSpecies(nome,'Mata Ribeirinha')},
+      {label:'📍 Córrego do Quilombo',          fn:()=>saveSpecies(nome,'Córrego do Quilombo')},
+      {label:'📍 Centro de Indaiatuba',         fn:()=>saveSpecies(nome,'Centro de Indaiatuba')},
+      {label:'📍 Usar localização atual (GPS)', fn:()=>saveSpecies(nome,'Localização via GPS')},
+    ]);
+  },600);
+}
+
+function saveSpecies(nome, loc){
+  addOut(loc);
+  const proto='#ESP-'+Date.now().toString().slice(-6);
+  typing();
+  later(()=>{
+    untype();
+    addCard('✅ Dado enviado ao EcoRadar',
+      '<b>Espécie:</b> '+nome+'<br>'+
+      '<b>Local:</b> '+loc+'<br>'+
+      '<b>Data/hora:</b> '+new Date().toLocaleString('pt-BR')+'<br>'+
+      '<b>Protocolo:</b> '+proto+'<br><br>'+
+      'Registro disponível publicamente no mapa do EcoRadar Indaiatuba.',
+      [
+        {label:'🔍 Identificar outra espécie', fn:()=>{ addOut('Identificar outra espécie'); state='id_wait'; typing(); later(()=>{ untype(); addIn('📸 Mande uma foto ou escolha um exemplo:'); state='id_wait'; },500); }},
+        {label:'↩ Voltar ao menu', fn:goMenu},
+      ]
+    );
+    state='menu';
+  },800);
+}
+
+function setDenType(tipo){
+  denounceType=tipo; addOut(tipo);
+  typing();
+  later(()=>{ untype(); addIn('Descreva brevemente o que está acontecendo:'); state='den_desc'; },500);
+}
+
+function denLoc(loc){
+  addOut(loc);
+  const proto='#DEN-'+Date.now().toString().slice(-6);
+  typing();
+  later(()=>{
+    untype();
+    addCard('⚠️ Denúncia registrada',
+      '<b>Tipo:</b> '+denounceType+'<br>'+
+      '<b>Descrição:</b> '+denounceDesc+'<br>'+
+      '<b>Local:</b> '+loc+'<br>'+
+      '<b>Data/hora:</b> '+new Date().toLocaleString('pt-BR')+'<br>'+
+      '<b>Protocolo:</b> '+proto+'<br><br>'+
+      'Encaminhado para a Secretaria Municipal de Meio Ambiente. Retorno em até <b>5 dias úteis</b>.',
+      [{label:'↩ Voltar ao menu', fn:goMenu}]
+    );
+    state='menu';
+  },900);
+}
+
+init();
+</script>
+</body>
+</html>
